@@ -157,7 +157,10 @@ export function createViewport(container, handlers) {
     if (!drag.moved && Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<3) return;
     drag.moved=true;
     aim(event);
-    if (ray.ray.intersectPlane(drag.plane,drag.point)) drag.events.drag?.(drag.point,handlers.params());
+    if (ray.ray.intersectPlane(drag.plane,drag.point)) {
+      drag.events.drag?.(drag.point,handlers.params());
+      draw();
+    }
   }
   function finish(event) {
     if (!drag || drag.id!==event.pointerId) return;
@@ -168,6 +171,8 @@ export function createViewport(container, handlers) {
     if(canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
     canvas.style.cursor='grab';
     if(event.type==='pointerup') (active.moved?active.events.end:active.events.tap)?.(active.point,handlers.params());
+    else active.events.cancel?.(active.point,handlers.params());
+    draw();
   }
   const listeners={pointerdown:down,pointermove:move,pointerup:finish,pointercancel:finish,lostpointercapture:finish};
   for(const [name,listener] of Object.entries(listeners)) canvas.addEventListener(name,listener,true);

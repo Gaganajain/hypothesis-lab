@@ -10,6 +10,10 @@ Hypothesis Lab turns a research question into competing predictions. Researchers
 
 ## Try a researcher profile
 
+Each researcher has a live 3D instrument. [Open the pendulum bench](https://gaganajain.github.io/hypothesis-lab/profiles.html?profile=experimental-physicist&view=lab), pull the brass bob to 15° and release it. Pin the photogate reading in A, release from 75° and pin B to compare periods. The angle control also accepts an exact value. Use the instrument selector to try the other nine benches. Each notebook keeps its settings and two trials while you switch instruments in the same page. Reloading starts a new session.
+
+The apparatus uses a bundled copy of [Three.js r187](assets/vendor/three-r187/LICENSE) and WebGL 2. The same numerical controls and measurements work when the browser cannot render 3D. Each bench labels the origin of its readings. Published observations are available through the profile’s benchmark.
+
 Start with the [mathematician](https://gaganajain.github.io/hypothesis-lab/profiles.html?profile=mathematician) or the [experimental physicist](https://gaganajain.github.io/hypothesis-lab/profiles.html?profile=experimental-physicist).
 
 - **Researcher** uses the case note and linked sources to frame a bounded set of hypotheses. The demo replays a recorded Llama choice of source, hypothesis and test question. **Find related papers** runs a live Crossref search for the profile’s topic.

@@ -25,7 +25,7 @@ function prepare({angle,length,gravity}) {
 
 export default {
   name:'Pendulum bench',
-  hint:'Pull the brass bob to a marked angle and let go. The photogate times two centre crossings in the same direction.',
+  hint:'Pull the brass bob to a marked angle and let go. Slide the copper stop to change the length. The photogate times two centre crossings in the same direction.',
   evidence:'Simulated photogate · ideal pendulum', actionLabel:'Release bob',
   inputs:[
     {key:'angle',label:'Release angle',unit:'°',min:0,max:90,step:.5,value:15},

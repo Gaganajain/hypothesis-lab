@@ -5,7 +5,7 @@ body.lab-active .gallery-head,body.lab-active .gallery-layout{display:none}
 .lab-crumbs a,.lab-case-link{font-weight:600;text-decoration:none}
 .lab-crumbs a:hover,.lab-case-link:hover{text-decoration:underline}
 .lab-crumbs label{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
-.lab-crumbs select{border:0;background:transparent;font:600 12px var(--sans);color:var(--green);max-width:70vw}
+.lab-crumbs select{width:auto;border:0;background:transparent;font:600 12px var(--sans);color:var(--green);max-width:70vw}
 .lab-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;padding:25px 0 22px}
 .lab-role{color:var(--rust);font:600 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.12em;margin:0 0 5px}
 .lab-heading h1{font:400 clamp(42px,5.2vw,69px)/1.02 var(--serif);letter-spacing:-.035em;margin:0}

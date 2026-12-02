@@ -76,11 +76,23 @@ export function build(stage) {
   const beam=stage.rod([0,1.045,-.16],[0,1.045,.47],.012,0xc95f34);
   const gateLamp=stage.sphere(.052,0xc65f32,.27,.422,.47);
   stage.label('PHOTOGATE',0,.46,.75,{size:.11});
+  const stopY=length=>.68+(length-.25)*1.3;
+  stage.rod([1.67,stopY(.25),-.16],[1.67,stopY(1.5),-.16],.036,brass);
+  for(let length=.25;length<=1.5;length+=.25){
+    stage.rod([1.67,stopY(length),-.15],[1.80,stopY(length),-.15],.012,dark);
+  }
+  const stop=stage.sphere(.116,0xaf552c,1.67,0,-.10);
+  stage.label('LENGTH',1.67,.61,.12,{size:.1});
+  stage.grip(stop,{drag(point){
+    const length=Math.max(.25,Math.min(1.5,.25+(point.y-.68)/1.3));
+    stage.edit({length:Math.round(length*200)/200});
+  }});
   let previousLength=-1;
   return (p,t,sample)=>{
     const height=pivotHeight(p),length=3.5*p.length;
     if(p.length!==previousLength){
       previousLength=p.length;
+      stop.position.y=stopY(p.length);
       top.position.y=height;
       for(const column of columns){column.scale.y=height-.32;column.position.y=(height+.32)/2;}
       for(const head of heads)head.position.y=height+.065;
