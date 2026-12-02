@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18382e">
+  <meta name="description" content="Lock three pendulum predictions and compare them with published measurements in a local research workbench.">
+  <title>Large-angle pendulum · Hypothesis Lab</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./figures.css">
+</head>
+<body>
+  <a class="skip" href="#workbench">Skip to experiment</a>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="./"><img src="./assets/mark.svg" alt="" width="36" height="36"><span>Hypothesis Lab</span></a>
+      <nav class="global-nav" aria-label="Workspace">
+        <a href="#workbench" class="nav-current">Workbench</a>
+        <button type="button" id="nav-evidence">Sources</button>
+        <button type="button" id="nav-history">Run history</button>
+      </nav>
+      <span class="session"><i></i> Local session</span>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="experiment-title">
+      <div class="hero-copy">
+        <div class="eyebrow rust"><span class="rule"></span> Classical mechanics</div>
+        <h1 id="experiment-title">The large-angle<br> pendulum<span class="accent">.</span></h1>
+        <p class="lead">How far can a small-angle approximation go? Freeze a set of predictions, then test them against a published pendulum experiment.</p>
+        <div class="meta-line"><span class="meta-icon" aria-hidden="true">◷</span> Retrospective study <b>·</b> 19 release angles</div>
+      </div>
+      <section class="apparatus-panel" aria-label="Pendulum apparatus illustration">
+        <div class="apparatus-head"><span class="eyebrow">Apparatus</span><span class="mono" id="apparatus-state">Reference setup</span></div>
+        <div id="apparatus"></div>
+      </section>
+    </section>
+    <section id="workbench" aria-label="Experiment workbench">
+      <div class="stepbar" aria-label="Experiment progress" id="steps"></div>
+      <div id="notice" role="status" aria-live="polite"></div>
+      <div id="stage"></div>
+    </section>
+    <footer><span>Hypothesis Lab <b> / </b> Research workbench</span><a href="https://github.com/Gaganajain/hypothesis-lab" target="_blank" rel="noopener noreferrer">Source code ↗</a></footer>
+  </main>
+  <dialog id="drawer"><div class="dialog-top"><h2 id="dialog-title"></h2><button aria-label="Close dialog" id="close-dialog" class="icon-btn">×</button></div><div id="dialog-body"></div></dialog>
+  <noscript>This workbench calculates predictions in your browser. Enable JavaScript to run the experiment.</noscript>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
