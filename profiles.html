@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183b2f">
+  <meta name="description" content="Explore ten research profiles. Prepare hypotheses, lock predictions and run a pressure test in your browser.">
+  <title>Researcher profiles · Hypothesis Lab</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./profiles/gallery.css">
+</head>
+<body>
+  <a class="skip" href="#case-file">Skip to selected researcher</a>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="./"><img src="./assets/mark.svg" alt="" width="36" height="36"><span>Hypothesis Lab</span></a>
+      <nav class="global-nav gallery-nav" aria-label="Workspace">
+        <a href="./">Workbench</a><a class="nav-current" aria-current="page" href="./profiles.html">Profiles</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell gallery">
+    <header class="gallery-head">
+      <h1>Researcher profiles<span class="accent">.</span></h1>
+      <p>Choose a researcher. Follow their sources, lock competing predictions, then change an assumption and see which claim holds.</p>
+    </header>
+    <div class="gallery-layout">
+      <aside class="directory" aria-labelledby="directory-heading">
+        <h2 class="eyebrow" id="directory-heading">Choose a profile</h2>
+        <nav id="profile-links" aria-label="Researcher profiles"></nav>
+        <label class="mobile-profile" for="profile-select">Researcher profile</label>
+        <select id="profile-select" aria-label="Researcher profile"></select>
+      </aside>
+      <article id="case-file" tabindex="-1" aria-label="Selected experiment"></article>
+    </div>
+    <div id="gallery-status" class="sr-gallery" role="status" aria-live="polite"></div>
+    <footer><span>Hypothesis Lab <b> / </b> Researcher profiles</span><a href="https://github.com/Gaganajain/hypothesis-lab">Source code ↗</a></footer>
+  </main>
+  <noscript>Enable JavaScript to choose a profile and run its experiment.</noscript>
+  <script type="module" src="./profiles/gallery.mjs"></script>
+</body>
+</html>

@@ -1,12 +1,23 @@
 # Hypothesis Lab
 
-**[Open the pendulum workbench](https://gaganajain.github.io/hypothesis-lab/)** · **[Watch the 90-second demo](https://gaganajain.github.io/hypothesis-lab/media/hypothesis-lab-demo.mp4)**
+**[Open the pendulum workbench](https://gaganajain.github.io/hypothesis-lab/)** · **[Explore 10 researcher profiles](https://gaganajain.github.io/hypothesis-lab/profiles.html)** · **[Watch the 90-second demo](https://gaganajain.github.io/hypothesis-lab/media/hypothesis-lab-demo.mp4)**
 
-Hypothesis Lab turns a researcher’s apparatus note into competing period predictions, locks them, and shows which next measurement could distinguish the models.
+Hypothesis Lab turns a research question into competing predictions. Researchers can inspect the sources, lock the predictions and see which model survives a pressure test.
 
 **Track 02 · Research** · RTY Buildathon #2 · `roadtoycmu`
 
 **Team** · Gagana Jain, Sudarshan JR, Nipun Agarwal
+
+## Try a researcher profile
+
+Start with the [mathematician](https://gaganajain.github.io/hypothesis-lab/profiles.html?profile=mathematician) or the [experimental physicist](https://gaganajain.github.io/hypothesis-lab/profiles.html?profile=experimental-physicist).
+
+- **Researcher** uses the case note and linked sources to frame a bounded set of hypotheses. The demo replays a recorded Llama choice of source, hypothesis and test question. **Find related papers** runs a live Crossref search for the profile’s topic.
+- **Tester** locks numerical predictions before revealing the reference, plots the errors and identifies where each hypothesis meets its criterion. The pendulum uses published physical measurements. Other profiles identify their comparison as an exact calculation, an analytical or tabulated reference, or synthetic data.
+
+For the shortest demo, open the mathematician, prepare hypotheses, select **Pressure test · 1, 3 and 4**, lock predictions and reveal the reference. At a target of six, largest-first predicts three coins. Two threes make the same amount with two.
+
+The gallery opens profiles with `profiles.html?profile=<id>`. The ten cases are registered in [the catalog](profiles/catalog.mjs). Each defines a `base` and `stress` condition with the same acceptance rule. The [tester](profiles/runner.mjs) exposes `lockProfile(profile, scenario)` for frozen predictions and `revealProfile(profile, lock)` for the reference, row errors and verdicts.
 
 ## Try the published experiment
 

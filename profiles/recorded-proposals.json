@@ -1,0 +1,729 @@
+{
+  "system": "You are a research assistant preparing a falsifiable test before any results are available. Read the researcher’s note, candidate claims, source abstracts, and two scenario descriptions. Choose the single most informative stress-test question from testingOptions. Consider what new information a failure or a pass would give this researcher. Choose the indexed source that provides the strongest methodological or reference evidence for your selected question. Copy the question exactly, returning JSON with the integer sourceIndex and question. Its named candidate is the hypothesis to investigate.",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 3072,
+    "num_predict": 160
+  },
+  "records": {
+    "mathematician": {
+      "model": "llama3.2:1b",
+      "modelDigest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+      "ollamaVersion": "0.40.14",
+      "recordedAt": "2026-12-02T12:47:05.6205906Z",
+      "intake": {
+        "role": "Mathematician",
+        "context": "A token dispenser can issue unlimited tokens of three values. Its designer wants a rule that always uses the fewest tokens.",
+        "note": "Hold the target amounts fixed and change the denominations. The reference enumerates every way to make each total. A single miss refutes an exact-minimum claim.",
+        "userQuestion": "Which rule predicts the minimum number of coins for every tested amount?",
+        "candidates": [
+          {
+            "focusIndex": 0,
+            "label": "Largest coin first",
+            "claim": "Repeatedly taking the largest affordable coin gives the exact minimum."
+          },
+          {
+            "focusIndex": 1,
+            "label": "Best last coin",
+            "claim": "Try every affordable final coin and add one to the best count for the remainder. The smallest result gives the exact minimum."
+          }
+        ],
+        "scenarios": {
+          "base": {
+            "label": "1, 5 and 10",
+            "detail": "Make each amount using tokens worth 1, 5 or 10 units."
+          },
+          "stress": {
+            "label": "1, 3 and 4",
+            "detail": "Use the same amounts with tokens worth 1, 3 or 4 units."
+          }
+        },
+        "sources": [
+          {
+            "sourceIndex": 0,
+            "title": "Kozen & Zaks · Optimal Bounds for the Change-Making Problem",
+            "abstract": "Defines the unbounded change-making problem and examines when largest-first change admits a counterexample."
+          }
+        ],
+        "variables": {
+          "x": "Target amount (token units)",
+          "y": "Minimum count (coins)"
+        },
+        "tolerance": {
+          "type": "absolute",
+          "limit": 0
+        },
+        "testingOptions": [
+          {
+            "focusIndex": 0,
+            "question": "With 1-, 3- and 4-unit coins, does “Largest coin first” give the enumerated minimum coin count for every target amount?"
+          },
+          {
+            "focusIndex": 0,
+            "question": "What is the smallest tested amount, if any, for which “Largest coin first” uses more coins than the enumerated minimum with 1-, 3- and 4-unit coins?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "With 1-, 3- and 4-unit coins, does “Best last coin” give the enumerated minimum coin count for every target amount?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "What is the smallest tested amount, if any, for which “Best last coin” uses more coins than the enumerated minimum with 1-, 3- and 4-unit coins?"
+          }
+        ]
+      },
+      "rawResponse": "{\"sourceIndex\":0, \"question\":\"With 1-, 3- and 4-unit coins, does “Largest coin first” give the enumerated minimum coin count for every target amount?\"}"
+    },
+    "experimental-physicist": {
+      "model": "llama3.2:1b",
+      "modelDigest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+      "ollamaVersion": "0.40.14",
+      "recordedAt": "2026-12-02T12:47:12.5530858Z",
+      "intake": {
+        "role": "Experimental physicist",
+        "context": "A researcher is calibrating a half-metre pendulum. At large angles, the textbook small-angle approximation starts to drift.",
+        "note": "Use 9.78 m/s² for gravity. Freeze every prediction before opening the seven measured periods from Table 2. Then change the assumed effective length by 5 mm and repeat.",
+        "userQuestion": "Which period law stays within 2% of every published observation between 60° and 90°?",
+        "candidates": [
+          {
+            "focusIndex": 0,
+            "label": "Constant period",
+            "claim": "T₀ = 2π√(L/g). Small release angle, constant effective length and negligible friction."
+          },
+          {
+            "focusIndex": 1,
+            "label": "Quadratic correction",
+            "claim": "T = T₀(1 + θ²/16). Keep the first correction in release angle θ (radians), neglecting fourth and higher powers."
+          },
+          {
+            "focusIndex": 2,
+            "label": "Full ideal model",
+            "claim": "T = T₀ / AGM(1, cos(θ/2)). Undamped point mass released from rest on a massless, inextensible string."
+          }
+        ],
+        "scenarios": {
+          "base": {
+            "label": "0.500 m effective length",
+            "detail": "Use the paper’s nominal length and compare seven large-angle predictions."
+          },
+          "stress": {
+            "label": "0.495 m effective length",
+            "detail": "Shorten the assumed effective length by 5 mm and compare against the same observations."
+          }
+        },
+        "sources": [
+          {
+            "sourceIndex": 0,
+            "title": "MIT OpenCourseWare · Physical Pendulum",
+            "abstract": "The energy integral yields the amplitude-dependent ideal period. Its expansion gives a constant reference and a leading correction proportional to the squared release angle."
+          },
+          {
+            "sourceIndex": 1,
+            "title": "Oliveira & Rodrigues · Simple pendulum",
+            "abstract": "The authors report an effective length of 0.50 m and local gravity of 9.78 m/s². Table 2 lists nominal release angles and measured periods for this apparatus."
+          }
+        ],
+        "variables": {
+          "x": "Release angle (°)",
+          "y": "Oscillation period (s)"
+        },
+        "tolerance": {
+          "type": "percent",
+          "limit": 2
+        },
+        "testingOptions": [
+          {
+            "focusIndex": 0,
+            "question": "At an assumed length of 0.495 m, does “Constant period” predict each published period from 60° to 90° within 2%?"
+          },
+          {
+            "focusIndex": 0,
+            "question": "After shortening the assumed length by 5 mm, at which tested release angle, if any, does “Constant period” first miss the measured period by more than 2%?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "At an assumed length of 0.495 m, does “Quadratic correction” predict each published period from 60° to 90° within 2%?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "After shortening the assumed length by 5 mm, at which tested release angle, if any, does “Quadratic correction” first miss the measured period by more than 2%?"
+          },
+          {
+            "focusIndex": 2,
+            "question": "At an assumed length of 0.495 m, does “Full ideal model” predict each published period from 60° to 90° within 2%?"
+          },
+          {
+            "focusIndex": 2,
+            "question": "After shortening the assumed length by 5 mm, at which tested release angle, if any, does “Full ideal model” first miss the measured period by more than 2%?"
+          }
+        ]
+      },
+      "rawResponse": "{\"sourceIndex\":0,\"question\":\"At an assumed length of 0.495 m, does “Constant period” predict each published period from 60° to 90° within 2%?\"}"
+    },
+    "astronomer": {
+      "model": "llama3.2:1b",
+      "modelDigest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+      "ollamaVersion": "0.40.14",
+      "recordedAt": "2026-12-02T12:47:18.0691479Z",
+      "intake": {
+        "role": "Astronomer",
+        "context": "An observing team needs a rough period estimate from an orbit’s semimajor axis. Its planning tolerance is half an Earth year per planet.",
+        "note": "I have JPL’s orbit sizes. Lock both predictions using the Earth-unit normalization before comparing them with JPL’s published sidereal periods.",
+        "userQuestion": "Can a simple distance rule meet the same half-year deadline from Mercury through Neptune?",
+        "candidates": [
+          {
+            "focusIndex": 0,
+            "label": "Linear distance rule",
+            "claim": "With period in years and axis a in AU, P = a predicts every period within 0.5 years."
+          },
+          {
+            "focusIndex": 1,
+            "label": "Kepler’s third law",
+            "claim": "With the same normalization, P = a^(3/2) predicts every period within 0.5 years."
+          }
+        ],
+        "scenarios": {
+          "base": {
+            "label": "Inner planets",
+            "detail": "Score Mercury, Venus, Earth and Mars in order of increasing semimajor axis."
+          },
+          "stress": {
+            "label": "Outer planets",
+            "detail": "Keep the same rules and half-year tolerance for Jupiter, Saturn, Uranus and Neptune."
+          }
+        },
+        "sources": [
+          {
+            "sourceIndex": 0,
+            "title": "JPL · Approximate Positions of the Planets",
+            "abstract": "Table 1 provides J2000 semimajor axes in AU for its 1800–2050 fit. Its Earth entry represents the Earth–Moon barycenter."
+          },
+          {
+            "sourceIndex": 1,
+            "title": "JPL · Planetary Physical Parameters",
+            "abstract": "The sidereal orbital period column gives years. JPL derives the periods from mean longitude rates. These are tabulated estimates."
+          },
+          {
+            "sourceIndex": 2,
+            "title": "NASA · Orbits and Kepler’s Laws",
+            "abstract": "Kepler’s third law links the square of orbital period to the cube of semimajor axis for orbits around a common central mass."
+          }
+        ],
+        "variables": {
+          "x": "Semimajor axis (AU)",
+          "y": "Sidereal period (years)"
+        },
+        "tolerance": {
+          "type": "absolute",
+          "limit": 0.5
+        },
+        "testingOptions": [
+          {
+            "focusIndex": 0,
+            "question": "For the four outer planets, does “Linear distance rule” predict each published sidereal period within half a year?"
+          },
+          {
+            "focusIndex": 0,
+            "question": "Moving outward from Jupiter, which planet, if any, is the first whose published period differs from “Linear distance rule” by more than half a year?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "For the four outer planets, does “Kepler’s third law” predict each published sidereal period within half a year?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "Moving outward from Jupiter, which planet, if any, is the first whose published period differs from “Kepler’s third law” by more than half a year?"
+          }
+        ]
+      },
+      "rawResponse": "{\"sourceIndex\":1,\"question\":\"For the four outer planets, does “Kepler’s third law” predict each published sidereal period within half a year?\"}"
+    },
+    "mechanical-engineer": {
+      "model": "llama3.2:1b",
+      "modelDigest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+      "ollamaVersion": "0.40.14",
+      "recordedAt": "2026-12-02T12:47:23.2845767Z",
+      "intake": {
+        "role": "Mechanical engineer",
+        "context": "An instrument mount behaves like a 2 Hz spring and viscous damper. It is released from rest at 10 mm. Its designer needs the next five positive displacement peaks.",
+        "note": "I count whole cycles after release. I want to know whether the same shortcut survives a change of damper.",
+        "userQuestion": "Does treating the damped period as the natural period predict each positive peak within 2%?",
+        "candidates": [
+          {
+            "focusIndex": 0,
+            "label": "Natural period",
+            "claim": "Using the undamped period between peaks keeps every predicted amplitude within 2%."
+          },
+          {
+            "focusIndex": 1,
+            "label": "Corrected period",
+            "claim": "Multiplying the natural period by 1 + ζ²/2 keeps every predicted amplitude within 2%."
+          }
+        ],
+        "scenarios": {
+          "base": {
+            "label": "Light damper",
+            "detail": "Damping ratio ζ = 0.02. Compare cycles 1 through 5 after release."
+          },
+          "stress": {
+            "label": "Heavier damper",
+            "detail": "Raise the damping ratio to ζ = 0.18, keeping the stiffness, mass and release the same."
+          }
+        },
+        "sources": [
+          {
+            "sourceIndex": 0,
+            "title": "MIT 18.03SC · Under, Over and Critical Damping",
+            "abstract": "Case (i), equation 3 gives the exponential envelope and damped angular frequency. At release from rest, positive peaks recur one damped period apart."
+          }
+        ],
+        "variables": {
+          "x": "Cycles since release (cycles)",
+          "y": "Positive peak (mm)"
+        },
+        "tolerance": {
+          "type": "percent",
+          "limit": 2
+        },
+        "testingOptions": [
+          {
+            "focusIndex": 0,
+            "question": "With damping ratio 0.18, does “Natural period” predict each of the first five positive peak amplitudes within 2% of the damped-oscillator solution?"
+          },
+          {
+            "focusIndex": 0,
+            "question": "At damping ratio 0.18, on which cycle, if any, does “Natural period” first miss the positive peak amplitude by more than 2%?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "With damping ratio 0.18, does “Corrected period” predict each of the first five positive peak amplitudes within 2% of the damped-oscillator solution?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "At damping ratio 0.18, on which cycle, if any, does “Corrected period” first miss the positive peak amplitude by more than 2%?"
+          }
+        ]
+      },
+      "rawResponse": "{\"sourceIndex\":0, \"question\":\"With damping ratio 0.18, does “Natural period” predict each of the first five positive peak amplitudes within 2% of the damped-oscillator solution?\"}"
+    },
+    "electrical-engineer": {
+      "model": "llama3.2:1b",
+      "modelDigest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+      "ollamaVersion": "0.40.14",
+      "recordedAt": "2026-12-02T12:47:28.3241133Z",
+      "intake": {
+        "role": "Electrical engineer",
+        "context": "A 1 V step charges an initially empty 1 μF capacitor through a 1 kΩ resistor. The circuit time constant is 1 ms, and the simulator must predict voltage within 30 mV.",
+        "note": "I want to simulate the first 3 ms on a small controller. A larger step saves time, but it can distort the early charging curve.",
+        "userQuestion": "Which numerical method keeps every sampled voltage within 30 mV when the time step grows?",
+        "candidates": [
+          {
+            "focusIndex": 0,
+            "label": "Forward Euler",
+            "claim": "A single initial-slope update per step keeps each sample within 0.03 V."
+          },
+          {
+            "focusIndex": 1,
+            "label": "Heun's method",
+            "claim": "Averaging the starting and predicted ending slopes keeps each sample within 0.03 V."
+          }
+        ],
+        "scenarios": {
+          "base": {
+            "label": "0.1 ms steps",
+            "detail": "Ten integration steps per time constant. Compare voltage every 0.5 ms."
+          },
+          "stress": {
+            "label": "0.5 ms steps",
+            "detail": "Two integration steps per time constant. Keep the circuit and voltage checkpoints fixed."
+          }
+        },
+        "sources": [
+          {
+            "sourceIndex": 0,
+            "title": "MIT Physics · Direct-Current Circuits",
+            "abstract": "Section 7.6.1, equations 7.6.15–16 give the capacitor charging curve and its value after one RC time constant."
+          }
+        ],
+        "variables": {
+          "x": "Time after step (ms)",
+          "y": "Capacitor voltage (V)"
+        },
+        "tolerance": {
+          "type": "absolute",
+          "limit": 0.03
+        },
+        "testingOptions": [
+          {
+            "focusIndex": 0,
+            "question": "With 0.5 ms integration steps, does “Forward Euler” predict every sampled capacitor voltage within 30 mV of the charging curve?"
+          },
+          {
+            "focusIndex": 0,
+            "question": "At which voltage checkpoint, if any, does “Forward Euler” first deviate from the exact charging curve by over 30 mV when using 0.5 ms steps?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "With 0.5 ms integration steps, does “Heun's method” predict every sampled capacitor voltage within 30 mV of the charging curve?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "At which voltage checkpoint, if any, does “Heun's method” first deviate from the exact charging curve by over 30 mV when using 0.5 ms steps?"
+          }
+        ]
+      },
+      "rawResponse": "{\"sourceIndex\":0, \"question\":\"With 0.5 ms integration steps, does “Forward Euler” predict every sampled capacitor voltage within 30 mV of the charging curve?\"}"
+    },
+    "signal-processing-engineer": {
+      "model": "llama3.2:1b",
+      "modelDigest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+      "ollamaVersion": "0.40.14",
+      "recordedAt": "2026-12-02T12:47:33.6431311Z",
+      "intake": {
+        "role": "Signal processing engineer",
+        "context": "A recorder samples at 64 Hz. For each calibration tone it captures 64 noiseless, unit-amplitude cosine samples at zero starting phase. All tones land on exact 1 Hz frequency bins.",
+        "note": "I know the generator setting and the sample rate. I want to predict what the spectrum display will show before I inspect the sampled signal.",
+        "userQuestion": "Will the strongest peak in the one-sided spectrum still read the generator frequency above 32 Hz?",
+        "candidates": [
+          {
+            "focusIndex": 0,
+            "label": "Generator frequency",
+            "claim": "The strongest spectral peak matches the generator setting within 0.5 Hz."
+          },
+          {
+            "focusIndex": 1,
+            "label": "Folded frequency",
+            "claim": "The peak lies within 0.5 Hz of the distance to the nearest multiple of the 64 Hz sample rate."
+          }
+        ],
+        "scenarios": {
+          "base": {
+            "label": "Below 32 Hz",
+            "detail": "Sweep 4–28 Hz on a 1 Hz bin grid. The Nyquist frequency is 32 Hz."
+          },
+          "stress": {
+            "label": "Cross 32 Hz",
+            "detail": "Sweep 20–48 Hz across Nyquist, with the same clock, record length and rectangular window."
+          }
+        },
+        "sources": [
+          {
+            "sourceIndex": 0,
+            "title": "MIT 2.161 · Sampling and the Discrete Fourier Transform",
+            "abstract": "Equation 6 describes frequency folding. Equation 15 defines the discrete Fourier transform used to measure the peak from generated samples."
+          }
+        ],
+        "variables": {
+          "x": "Generator frequency (Hz)",
+          "y": "Strongest spectral peak (Hz)"
+        },
+        "tolerance": {
+          "type": "absolute",
+          "limit": 0.5
+        },
+        "testingOptions": [
+          {
+            "focusIndex": 0,
+            "question": "Across the 20–48 Hz generator sweep, does “Generator frequency” predict each measured spectral peak within 0.5 Hz at a 64 Hz sample rate?"
+          },
+          {
+            "focusIndex": 0,
+            "question": "At which generator setting, if any, does “Generator frequency” first miss the measured spectral peak by more than 0.5 Hz during the sweep across 32 Hz?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "Across the 20–48 Hz generator sweep, does “Folded frequency” predict each measured spectral peak within 0.5 Hz at a 64 Hz sample rate?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "At which generator setting, if any, does “Folded frequency” first miss the measured spectral peak by more than 0.5 Hz during the sweep across 32 Hz?"
+          }
+        ]
+      },
+      "rawResponse": "{\"sourceIndex\":0, \"question\":\"Across the 20–48 Hz generator sweep, does “Generator frequency” predict each measured spectral peak within 0.5 Hz at a 64 Hz sample rate?\"}"
+    },
+    "statistician": {
+      "model": "llama3.2:1b",
+      "modelDigest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+      "ollamaVersion": "0.40.14",
+      "recordedAt": "2026-12-02T12:47:39.3863521Z",
+      "intake": {
+        "role": "Statistician",
+        "context": "A survey team plans batches of independent observations and needs the chance that a batch will contain zero flagged events.",
+        "note": "Assume a fixed event probability p and independent trials. The Poisson approximation uses the expected count np. A second approximation includes the quadratic term in the expansion of log(1 − p).",
+        "userQuestion": "Which approximation keeps the probability of zero events within one percentage point of the exact value?",
+        "candidates": [
+          {
+            "focusIndex": 0,
+            "label": "Poisson approximation",
+            "claim": "exp(−np) predicts the chance of zero events within 0.01."
+          },
+          {
+            "focusIndex": 1,
+            "label": "Quadratic log correction",
+            "claim": "exp[−n(p + p²/2)] predicts the chance of zero events within 0.01."
+          }
+        ],
+        "scenarios": {
+          "base": {
+            "label": "1% event probability",
+            "detail": "Each independent trial has a 0.01 chance of flagging an event."
+          },
+          "stress": {
+            "label": "20% event probability",
+            "detail": "Increase the event probability to 0.20 and keep the same batch sizes."
+          }
+        },
+        "sources": [
+          {
+            "sourceIndex": 0,
+            "title": "NIST/SEMATECH · Binomial distribution",
+            "abstract": "The binomial formula gives P(X = 0) = (1 − p)ⁿ for n independent trials with a fixed event probability."
+          },
+          {
+            "sourceIndex": 1,
+            "title": "NIST/SEMATECH · Poisson distribution",
+            "abstract": "The Poisson mass at zero is exp(−λ). Matching the expected count sets λ = np."
+          }
+        ],
+        "variables": {
+          "x": "Batch size (trials)",
+          "y": "Probability of zero events (0–1)"
+        },
+        "tolerance": {
+          "type": "absolute",
+          "limit": 0.01
+        },
+        "testingOptions": [
+          {
+            "focusIndex": 0,
+            "question": "When the event probability rises to 20%, does “Poisson approximation” keep the chance of zero events within one percentage point of the exact binomial probability at every batch size?"
+          },
+          {
+            "focusIndex": 0,
+            "question": "At 20% event probability, which tested batch size, if any, is the first where “Poisson approximation” misses the exact zero-event probability by more than one percentage point?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "When the event probability rises to 20%, does “Quadratic log correction” keep the chance of zero events within one percentage point of the exact binomial probability at every batch size?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "At 20% event probability, which tested batch size, if any, is the first where “Quadratic log correction” misses the exact zero-event probability by more than one percentage point?"
+          }
+        ]
+      },
+      "rawResponse": "{\"sourceIndex\":0, \"question\": \"When the event probability rises to 20%, does “Poisson approximation” keep the chance of zero events within one percentage point of the exact binomial probability at every batch size?\"}"
+    },
+    "computer-scientist": {
+      "model": "llama3.2:1b",
+      "modelDigest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+      "ollamaVersion": "0.40.14",
+      "recordedAt": "2026-12-02T12:47:44.2203489Z",
+      "intake": {
+        "role": "Computer scientist",
+        "context": "A search implementation promises an exact upper limit on midpoint probes per successful lookup. A logarithmic growth rate alone cannot set that limit.",
+        "note": "Use distinct sorted integer keys and choose the lower midpoint. One probe inspects one midpoint key. Search for every stored key and record the largest probe count.",
+        "userQuestion": "Which formula gives the exact worst successful lookup count for each array size?",
+        "candidates": [
+          {
+            "focusIndex": 0,
+            "label": "Round the logarithm up",
+            "claim": "The most expensive successful lookup inspects exactly ceil(log₂ n) midpoint keys."
+          },
+          {
+            "focusIndex": 1,
+            "label": "Count the root probe",
+            "claim": "The most expensive successful lookup inspects exactly 1 + floor(log₂ n) midpoint keys."
+          }
+        ],
+        "scenarios": {
+          "base": {
+            "label": "Between powers of two",
+            "detail": "Search arrays of 3, 5, 7, 9, 15, 17, 31 and 33 keys."
+          },
+          "stress": {
+            "label": "At powers of two",
+            "detail": "Search arrays of 4, 8, 16, 32, 64 and 128 keys."
+          }
+        },
+        "sources": [
+          {
+            "sourceIndex": 0,
+            "title": "Sedgewick & Wayne · BinarySearch.java",
+            "abstract": "The authors’ implementation uses an inclusive search interval and integer midpoint. The demo counts one probe per inspected midpoint."
+          }
+        ],
+        "variables": {
+          "x": "Sorted array size (keys)",
+          "y": "Worst successful search (probes)"
+        },
+        "tolerance": {
+          "type": "absolute",
+          "limit": 0
+        },
+        "testingOptions": [
+          {
+            "focusIndex": 0,
+            "question": "For arrays whose sizes are powers of two, does “Round the logarithm up” exactly predict the most midpoint probes used by a successful lookup?"
+          },
+          {
+            "focusIndex": 0,
+            "question": "What is the smallest power-of-two array size tested, if any, where “Round the logarithm up” disagrees with the largest counted number of midpoint probes?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "For arrays whose sizes are powers of two, does “Count the root probe” exactly predict the most midpoint probes used by a successful lookup?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "What is the smallest power-of-two array size tested, if any, where “Count the root probe” disagrees with the largest counted number of midpoint probes?"
+          }
+        ]
+      },
+      "rawResponse": "{\"sourceIndex\":0, \"question\":\"For arrays whose sizes are powers of two, does “Round the logarithm up” exactly predict the most midpoint probes used by a successful lookup?\"}"
+    },
+    "climate-scientist": {
+      "model": "llama3.2:1b",
+      "modelDigest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+      "ollamaVersion": "0.40.14",
+      "recordedAt": "2026-12-02T12:47:49.9948733Z",
+      "intake": {
+        "role": "Climate scientist",
+        "context": "An idealized planet receives 1,361 W/m² of sunlight and emits as a blackbody. Its globally averaged absorbed sunlight balances its outgoing radiation.",
+        "note": "I calibrated my approximations at albedo 0.30. Keep incoming sunlight fixed and compare both against the exact energy balance as the planet brightens.",
+        "userQuestion": "How far can we change planetary reflectivity and still estimate the effective emission temperature within 2 K?",
+        "candidates": [
+          {
+            "focusIndex": 0,
+            "label": "Linear response",
+            "claim": "The tangent to the energy balance at albedo 0.30 predicts each emission temperature within 2 K."
+          },
+          {
+            "focusIndex": 1,
+            "label": "Quadratic response",
+            "claim": "Adding the second-order curvature term about albedo 0.30 predicts each temperature within 2 K."
+          }
+        ],
+        "scenarios": {
+          "base": {
+            "label": "Near Earth’s albedo",
+            "detail": "Vary the reflected fraction from 0.24 to 0.36 and compare with the exact blackbody solution."
+          },
+          "stress": {
+            "label": "Brighter planet",
+            "detail": "Increase albedo from 0.40 to 0.60. The plotted temperatures come from an idealized calculation."
+          }
+        },
+        "sources": [
+          {
+            "sourceIndex": 0,
+            "title": "UCAR · Earth’s Albedo and the Sun’s Brightness",
+            "abstract": "The energy balance exercise relates albedo to effective emission temperature and uses 1,361 W/m² for full solar brightness."
+          },
+          {
+            "sourceIndex": 1,
+            "title": "NIST · 2022 CODATA constants",
+            "abstract": "The Stefan–Boltzmann constant sets the emitted flux. Here σ = 5.670374419 × 10⁻⁸ W/(m² K⁴)."
+          }
+        ],
+        "variables": {
+          "x": "Planetary albedo (fraction)",
+          "y": "Effective emission temperature (K)"
+        },
+        "tolerance": {
+          "type": "absolute",
+          "limit": 2
+        },
+        "testingOptions": [
+          {
+            "focusIndex": 0,
+            "question": "As albedo increases from 0.40 to 0.60, does “Linear response” predict each effective emission temperature within 2 K of the energy balance?"
+          },
+          {
+            "focusIndex": 0,
+            "question": "Over the brighter-planet scan, at which albedo, if any, does “Linear response” first depart from the exact effective emission temperature by more than 2 K?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "As albedo increases from 0.40 to 0.60, does “Quadratic response” predict each effective emission temperature within 2 K of the energy balance?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "Over the brighter-planet scan, at which albedo, if any, does “Quadratic response” first depart from the exact effective emission temperature by more than 2 K?"
+          }
+        ]
+      },
+      "rawResponse": "{\"sourceIndex\":0, \"question\":\"As albedo increases from 0.40 to 0.60, does “Linear response” predict each effective emission temperature within 2 K of the energy balance?\"}"
+    },
+    "materials-scientist": {
+      "model": "llama3.2:1b",
+      "modelDigest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+      "ollamaVersion": "0.40.14",
+      "recordedAt": "2026-12-02T12:47:55.3823115Z",
+      "intake": {
+        "role": "Materials scientist",
+        "context": "A first-order reflection comes from ideal crystal planes 0.200 nm apart. The angle reported here is the Bragg angle θ between the incoming beam and those planes.",
+        "note": "I want to set the incident angle for a wavelength scan. Compare the two approximations with exact plane geometry and report angles in degrees.",
+        "userQuestion": "At which wavelengths does a small-angle estimate miss the ideal Bragg angle by more than one degree?",
+        "candidates": [
+          {
+            "focusIndex": 0,
+            "label": "Small-angle rule",
+            "claim": "Using θ ≈ u radians, with u = λ/(2d), puts every Bragg angle within 1° of the exact value."
+          },
+          {
+            "focusIndex": 1,
+            "label": "Cubic correction",
+            "claim": "Using θ ≈ u + u³/6 radians puts every Bragg angle within 1° of the exact value."
+          }
+        ],
+        "scenarios": {
+          "base": {
+            "label": "Short wavelengths",
+            "detail": "Scan 0.024–0.080 nm with the crystal spacing fixed. All plotted references are calculated angles."
+          },
+          "stress": {
+            "label": "Longer wavelengths",
+            "detail": "Scan 0.120–0.260 nm to reach larger angles with the same crystal planes."
+          }
+        },
+        "sources": [
+          {
+            "sourceIndex": 0,
+            "title": "IUCr · Online Dictionary of Crystallography",
+            "abstract": "Bragg’s law gives 2d sin θ = nλ. The scan uses first order, n = 1, and assumes a fixed spacing of 0.200 nm."
+          }
+        ],
+        "variables": {
+          "x": "X-ray wavelength (nm)",
+          "y": "Bragg angle θ (degrees)"
+        },
+        "tolerance": {
+          "type": "absolute",
+          "limit": 1
+        },
+        "testingOptions": [
+          {
+            "focusIndex": 0,
+            "question": "Over the 0.120–0.260 nm wavelength scan, does “Small-angle rule” predict the first-order Bragg angle within one degree of the exact geometry?"
+          },
+          {
+            "focusIndex": 0,
+            "question": "Across the longer-wavelength scan, at which wavelength, if any, does “Small-angle rule” first miss the exact Bragg angle by more than one degree?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "Over the 0.120–0.260 nm wavelength scan, does “Cubic correction” predict the first-order Bragg angle within one degree of the exact geometry?"
+          },
+          {
+            "focusIndex": 1,
+            "question": "Across the longer-wavelength scan, at which wavelength, if any, does “Cubic correction” first miss the exact Bragg angle by more than one degree?"
+          }
+        ]
+      },
+      "rawResponse": "{\"sourceIndex\":0, \"question\":\"Over the 0.120–0.260 nm wavelength scan, does “Small-angle rule” predict the first-order Bragg angle within one degree of the exact geometry?\"}"
+    }
+  }
+}
