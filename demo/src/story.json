@@ -1,0 +1,44 @@
+[
+  {
+    "at": 0,
+    "label": "Question",
+    "caption": "Which pendulum model stays within 2% at high release angles?",
+    "narration": "A physicist has a half-metre pendulum. Which model keeps its period predictions within two percent as the release angle gets larger?"
+  },
+  {
+    "at": 10,
+    "label": "Evidence",
+    "caption": "Inspect the recorded model calls and the two sources behind them.",
+    "narration": "For this public replay, a local language model selected the sources and three candidates. They are a constant period, a quadratic correction, and the full ideal model. Its calls are inspectable."
+  },
+  {
+    "at": 24,
+    "label": "Protocol",
+    "caption": "Lock all three predictions before revealing seven measurements.",
+    "narration": "The protocol fixes length, gravity, and seven test angles from sixty through ninety degrees. We lock the predictions before the app reveals the published measurements from the experiment."
+  },
+  {
+    "at": 39,
+    "label": "Observations",
+    "caption": "Only the quadratic correction meets the 2% limit at every angle.",
+    "narration": "The points are stopwatch measurements. The curves are predictions. Only the quadratic correction stays inside two percent at every angle. The full ideal model misses at ninety degrees."
+  },
+  {
+    "at": 55,
+    "label": "Tolerance",
+    "caption": "At 1%, even the quadratic correction misses at 75°.",
+    "narration": "Now use one percent. All three miss at least once. The quadratic correction narrowly misses at seventy-five degrees."
+  },
+  {
+    "at": 65,
+    "label": "Sensitivity",
+    "caption": "At an assumed 0.495 m, two models pass the original 2% test.",
+    "narration": "Restore two percent, then change only the assumed length to forty-nine and a half centimetres. The harness recomputes every prediction. Both amplitude-dependent models now pass. The original run is still available."
+  },
+  {
+    "at": 82,
+    "label": "Next test",
+    "caption": "Remeasure effective length and time repeated 90° releases.",
+    "narration": "Remeasure the effective length and time repeated ninety-degree releases with a photogate. That is the next experiment."
+  }
+]
