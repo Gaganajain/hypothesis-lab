@@ -1,14 +1,14 @@
 const topics = new Map([
-  ["mathematician", "canonical coin systems change-making problem greedy algorithm"],
-  ["experimental-physicist", "large amplitude simple pendulum period approximation"],
-  ["astronomer", "third law of Kepler"],
-  ["mechanical-engineer", "viscous damping logarithmic decrement free vibration"],
-  ["electrical-engineer", "RC circuit charging time constant transient numerical integration"],
-  ["signal-processing-engineer", "Nyquist sampling frequency aliasing"],
-  ["statistician", "Poisson approximation binomial distribution rare events"],
-  ["computer-scientist", "binary search worst case number of comparisons sorted array"],
-  ["climate-scientist", "planetary albedo effective temperature radiative equilibrium energy balance"],
-  ["materials-scientist", "Bragg law X ray diffraction crystal lattice spacing"],
+  ["mathematician", { query: "canonical coin systems change-making problem greedy algorithm", titleTerms: /\bcoins?\b|change[- ]making/i }],
+  ["experimental-physicist", { query: "large amplitude simple pendulum period approximation", titleTerms: /pendul|péndul/i }],
+  ["astronomer", { query: "third law of Kepler", titleTerms: /kepler|orbital period|semimajor axis/i }],
+  ["mechanical-engineer", { query: "viscous damping logarithmic decrement free vibration", titleTerms: /damping|logarithmic decrement|free vibration/i }],
+  ["electrical-engineer", { query: "RC circuit charging time constant transient numerical integration", titleTerms: /\bR-?C\b|capacitor|capacitance/i }],
+  ["signal-processing-engineer", { query: "Nyquist sampling frequency aliasing", titleTerms: /aliasing|sampling|nyquist/i }],
+  ["statistician", { query: "Poisson approximation binomial distribution rare events", titleTerms: /poisson|binomial/i }],
+  ["computer-scientist", { query: "binary search worst case number of comparisons sorted array", titleTerms: /binary search|sorted (?:array|list)/i }],
+  ["climate-scientist", { query: "planetary albedo effective temperature radiative equilibrium energy balance", titleTerms: /albedo|radiative|energy balance|effective temperature/i }],
+  ["materials-scientist", { query: "Bragg law X ray diffraction crystal lattice spacing", titleTerms: /diffraction|bragg|crystal lattice/i }],
 ]);
 
 function cleanText(value, maxLength) {
@@ -42,11 +42,11 @@ function paperFrom(record) {
 
 // Only a fixed public topic can leave the tab. Result links are rebuilt on doi.org.
 export async function findLiterature(profileId, { signal } = {}) {
-  const query = topics.get(profileId);
-  if (!query) throw new Error("Choose a supported researcher profile to search for papers.");
+  const topic = topics.get(profileId);
+  if (!topic) throw new Error("Choose a supported researcher profile to search for papers.");
   const endpoint = new URL("https://api.crossref.org/works");
   endpoint.search = new URLSearchParams({
-    "query.bibliographic": query,
+    "query.bibliographic": topic.query,
     select: "DOI,title,container-title,published",
     rows: "8",
     filter: "type:journal-article",
@@ -73,7 +73,7 @@ export async function findLiterature(profileId, { signal } = {}) {
     const papers = [];
     for (const item of record.message.items.slice(0, 8)) {
       const paper = paperFrom(item);
-      if (!paper || seenUrls.has(paper.url) || seenTitles.has(paper.title.toLowerCase())) continue;
+      if (!paper || !topic.titleTerms.test(paper.title) || seenUrls.has(paper.url) || seenTitles.has(paper.title.toLowerCase())) continue;
       seenUrls.add(paper.url);
       seenTitles.add(paper.title.toLowerCase());
       papers.push(paper);

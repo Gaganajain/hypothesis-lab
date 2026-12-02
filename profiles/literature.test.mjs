@@ -32,9 +32,9 @@ test("each catalog profile sends one distinct fixed public topic, independently 
 });
 
 test("results contain plain bibliographic fields and canonical DOI links and exclude duplicates", async t => {
-  const valid = article("10.1234/ABC:1", " A  <i>model</i> &amp; an &#945; parameter ");
+  const valid = article("10.1234/ABC:1", " A  <i>coin model</i> &amp; an &#945; parameter ");
   valid.URL = "https://elsewhere.example/redirect";
-  const duplicateTitle = article("10.1234/different", "A model & an α parameter");
+  const duplicateTitle = article("10.1234/different", "A coin model & an α parameter");
   const invalidYear = article("10.1234/future", "Implausible date", 9999);
   const items = [
     valid, duplicateTitle, article("10.1234/abc:1", "Alternate title"),
@@ -43,15 +43,16 @@ test("results contain plain bibliographic fields and canonical DOI links and exc
   ];
   t.mock.method(globalThis, "fetch", async () => responseFor(items));
   assert.deepEqual(await findLiterature("mathematician"), [{
-    title: "A model & an α parameter", url: "https://doi.org/10.1234/abc%3A1", year: 2017, journal: "Journal of Research",
+    title: "A coin model & an α parameter", url: "https://doi.org/10.1234/abc%3A1", year: 2017, journal: "Journal of Research",
   }]);
 });
 
-test("at most four usable citations are returned in Crossref order", async t => {
-  const items = Array.from({ length: 8 }, (_, n) => article("10.1234/" + n, "Study " + n));
+test("at most four relevant citations are returned in Crossref order", async t => {
+  const items = Array.from({ length: 8 }, (_, n) => article("10.1234/" + n, "RC study " + n));
+  items[0].title = ["Unrelated health care law"];
   t.mock.method(globalThis, "fetch", async () => responseFor(items));
   const papers = await findLiterature("electrical-engineer");
-  assert.deepEqual(papers.map(paper => paper.title), ["Study 0", "Study 1", "Study 2", "Study 3"]);
+  assert.deepEqual(papers.map(paper => paper.title), ["RC study 1", "RC study 2", "RC study 3", "RC study 4"]);
 });
 
 test("rate limiting, HTTP failure, bad payloads and network failure give actionable errors", async t => {
