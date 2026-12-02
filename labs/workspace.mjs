@@ -8,7 +8,7 @@ function controls(lab,p) {
   return lab.inputs.map((i,index)=>{
     const id='instrument-value-'+index;
     const step=i.step??'any';
-    const bounds=' min="'+i.min+'" max="'+i.max+'" step="'+step+'"';
+    const bounds=' min="'+i.min+'" max="'+(i.maxFor?.(p)??i.max)+'" step="'+step+'"';
     const field=i.choices
       ? '<select id="'+id+'" data-field="'+i.key+'">'+i.choices.map(c=>'<option value="'+c.value+'" '+(c.value===p[i.key]?'selected':'')+'>'+text(c.label)+'</option>').join('')+'</select>'
       : '<span class="lab-number"><input type="number" id="'+id+'" data-field="'+i.key+'" value="'+p[i.key]+'"'+bounds+'><span>'+text(i.unit)+'</span></span>';
@@ -71,7 +71,10 @@ export async function openWorkspace(host,profile,profiles,navigate,isCurrent) {
   const fail=msg=>{$('.lab-error').textContent=msg;};
   function syncFields() {
     for(const input of host.querySelectorAll('[data-field],[data-slider]')) {
-      const val=state.p[input.dataset.field??input.dataset.slider];
+      const key=input.dataset.field??input.dataset.slider;
+      const definition=lab.inputs.find(item=>item.key===key);
+      if(definition.maxFor)input.max=definition.maxFor(state.p);
+      const val=state.p[key];
       if(input.value!==String(val))input.value=val;
     }
     const extra=(lab.actions?.(state.p)??[]).map((a,i)=>'<button type="button" data-extra="'+i+'">'+text(a.label)+'</button>').join('');

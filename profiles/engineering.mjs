@@ -3,6 +3,31 @@ const initialPeakMm = 10;
 const naturalAngularFrequency = fullTurn * 2;
 const dampingRatios = { base: 0.02, stress: 0.18 };
 
+export function dampedPeriod(ratio) {
+  return fullTurn / (naturalAngularFrequency * Math.sqrt(1 - ratio ** 2));
+}
+
+export function mountDisplacement(initialMm, ratio, timeSeconds) {
+  const decay = ratio * naturalAngularFrequency;
+  const angularFrequency = fullTurn / dampedPeriod(ratio);
+  const phase = angularFrequency * timeSeconds;
+  return initialMm * Math.exp(-decay * timeSeconds) *
+    (Math.cos(phase) + decay / angularFrequency * Math.sin(phase));
+}
+
+export function positivePeak(initialMm, ratio, cycle) {
+  const time = cycle * dampedPeriod(ratio);
+  return { time, mm: initialMm * Math.exp(-ratio * naturalAngularFrequency * time) };
+}
+
+export function approximatePeaks(initialMm, ratio, cycle) {
+  const exponent = -fullTurn * cycle * ratio;
+  return [
+    initialMm * Math.exp(exponent),
+    initialMm * Math.exp(exponent * (1 + ratio ** 2 / 2)),
+  ];
+}
+
 const mechanicalEngineer = {
   id: "mechanical-engineer",
   role: "Mechanical engineer",
@@ -29,21 +54,35 @@ const mechanicalEngineer = {
   },
   points: () => [1, 2, 3, 4, 5],
   predict(cycle, scenarioId) {
-    const ratio = dampingRatios[scenarioId];
-    const exponent = -fullTurn * cycle * ratio;
-    return [
-      initialPeakMm * Math.exp(exponent),
-      initialPeakMm * Math.exp(exponent * (1 + ratio ** 2 / 2)),
-    ];
+    return approximatePeaks(initialPeakMm, dampingRatios[scenarioId], cycle);
   },
   reference(cycle, scenarioId) {
-    const ratio = dampingRatios[scenarioId];
-    const dampedFrequency = naturalAngularFrequency * Math.sqrt(1 - ratio ** 2);
-    const peakTimeSeconds = cycle * fullTurn / dampedFrequency;
-    return initialPeakMm * Math.exp(-ratio * naturalAngularFrequency * peakTimeSeconds);
+    return positivePeak(initialPeakMm, dampingRatios[scenarioId], cycle).mm;
   },
   next: "Record five positive peaks from a real mount at both damper settings. Measure the displacement noise floor before scoring the smallest peaks.",
 };
+
+export function rcTimeConstantMs(resistanceKohm, capacitanceMicrofarads) {
+  return resistanceKohm * capacitanceMicrofarads;
+}
+
+export function rcVoltage(timeMs, tauMs) {
+  return -Math.expm1(-timeMs / tauMs);
+}
+
+export function rcSolverTrace(tauMs, stepMs, steps) {
+  const trace = [{ time: 0, euler: 0, heun: 0 }];
+  let euler = 0;
+  let heun = 0;
+  for (let i = 1; i <= steps; i++) {
+    euler += stepMs * (1 - euler) / tauMs;
+    const startSlope = (1 - heun) / tauMs;
+    const trial = heun + stepMs * startSlope;
+    heun += stepMs * (startSlope + (1 - trial) / tauMs) / 2;
+    trace.push({ time: i * stepMs, euler, heun });
+  }
+  return trace;
+}
 
 const electricalEngineer = {
   id: "electrical-engineer",
@@ -73,44 +112,45 @@ const electricalEngineer = {
   predict(timeMs, scenarioId) {
     const stepMs = scenarioId === "base" ? 0.1 : 0.5;
     const steps = Math.round(timeMs / stepMs);
-    let euler = 0;
-    let heun = 0;
-    // With a 1 V source and a 1 ms time constant the slope is (1 - V) volts per ms.
-    for (let step = 0; step < steps; step++) {
-      euler += stepMs * (1 - euler);
-      const initialSlope = 1 - heun;
-      const trialVoltage = heun + stepMs * initialSlope;
-      heun += stepMs * (initialSlope + (1 - trialVoltage)) / 2;
-    }
+    const { euler, heun } = rcSolverTrace(1, stepMs, steps)[steps];
     return [euler, heun];
   },
-  reference: timeMs => -Math.expm1(-timeMs),
+  reference: timeMs => rcVoltage(timeMs, 1),
   next: "Capture the charge curve on an oscilloscope, measure the actual resistor and capacitor, then score the two time steps against that trace.",
 };
 
 const sampleRateHz = 64;
-const sampleCount = 64;
 
-function spectralPeakHz(toneHz) {
-  const samples = Array.from({ length: sampleCount }, (_, index) =>
-    Math.cos(fullTurn * toneHz * index / sampleRateHz));
+export function cosineSamples(toneHz, clockHz) {
+  return Array.from({ length: clockHz }, (_, index) => Math.cos(fullTurn * toneHz * index / clockHz));
+}
+
+export function oneSidedSpectrum(samples, clockHz) {
+  const count = samples.length;
+  const bins = [];
   let bestBin = 0;
   let bestPower = -1;
-  for (let bin = 0; bin <= sampleCount / 2; bin++) {
+  for (let bin = 0; bin <= Math.floor(count / 2); bin++) {
     let real = 0;
     let imaginary = 0;
-    for (let index = 0; index < sampleCount; index++) {
-      const phase = fullTurn * bin * index / sampleCount;
+    for (let index = 0; index < count; index++) {
+      const phase = fullTurn * bin * index / count;
       real += samples[index] * Math.cos(phase);
       imaginary -= samples[index] * Math.sin(phase);
     }
     const power = real ** 2 + imaginary ** 2;
+    const scale = bin === 0 || bin === count / 2 ? 1 : 2;
+    bins.push({ hz: bin * clockHz / count, amplitude: scale * Math.sqrt(power) / count });
     if (power > bestPower) {
       bestBin = bin;
       bestPower = power;
     }
   }
-  return bestBin * sampleRateHz / sampleCount;
+  return { bins, peak: bins[bestBin] };
+}
+
+export function foldedFrequency(toneHz, clockHz) {
+  return Math.abs(toneHz - Math.round(toneHz / clockHz) * clockHz);
 }
 
 const signalProcessingEngineer = {
@@ -139,10 +179,9 @@ const signalProcessingEngineer = {
   },
   points: scenarioId => scenarioId === "base" ? [4, 8, 12, 16, 20, 24, 28] : [20, 24, 28, 32, 36, 40, 44, 48],
   predict(toneHz) {
-    const nearestMultiple = Math.round(toneHz / sampleRateHz) * sampleRateHz;
-    return [toneHz, Math.abs(toneHz - nearestMultiple)];
+    return [toneHz, foldedFrequency(toneHz, sampleRateHz)];
   },
-  reference: spectralPeakHz,
+  reference: toneHz => oneSidedSpectrum(cosineSamples(toneHz, sampleRateHz), sampleRateHz).peak.hz,
   next: "Record the same 40 Hz tone at 64 and 128 samples per second and compare the two peak locations. Keep the record length at one second in both runs.",
 };
 
