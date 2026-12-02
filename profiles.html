@@ -9,6 +9,10 @@
   <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./profiles/gallery.css">
+  <link rel="stylesheet" href="./labs/labs.css">
+  <script type="importmap">
+    {"imports":{"three":"./assets/vendor/three-r187/three.module.js","three/addons/controls/OrbitControls.js":"./assets/vendor/three-r187/OrbitControls.js"}}
+  </script>
 </head>
 <body>
   <a class="skip" href="#case-file">Skip to selected researcher</a>
@@ -34,6 +38,7 @@
       </aside>
       <article id="case-file" tabindex="-1" aria-label="Selected experiment"></article>
     </div>
+    <section id="lab-workspace" aria-label="Research instrument" tabindex="-1" hidden></section>
     <div id="gallery-status" class="sr-gallery" role="status" aria-live="polite"></div>
     <footer><span>Hypothesis Lab <b> / </b> Researcher profiles</span><a href="https://github.com/Gaganajain/hypothesis-lab">Source code ↗</a></footer>
   </main>
