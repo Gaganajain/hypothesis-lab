@@ -131,7 +131,51 @@ function tester(profile, state) {
   return body + '</section>';
 }
 
+let labRoute = null;
+let closeLab = null;
+function inLab() { return new URL(location.href).searchParams.get('view') === 'lab'; }
 function render(focusSelector) {
+  const host = $('#lab-workspace');
+  document.body.classList.toggle('lab-active', inLab());
+  host.hidden = !inLab();
+  $('.skip').href = inLab() ? '#lab-workspace' : '#case-file';
+  if (inLab()) {
+    const id = new URL(location.href).searchParams.get('profile') || '';
+    if (labRoute === id) return;
+    closeLab?.();
+    closeLab = null;
+    labRoute = id;
+    const profile = profiles.find(p => p.id === id);
+    if (!profile) {
+      host.innerHTML = '<h1>Choose a research instrument</h1><p>Select a researcher from the <a href="./profiles.html">profile gallery</a>.</p>';
+      return;
+    }
+    document.title = profile.role + ' · 3D lab · Hypothesis Lab';
+    host.textContent = 'Opening the instrument…';
+    const ticket = ++labTicket;
+    const active = () => ticket === labTicket && labRoute === id && inLab();
+    import('../labs/workspace.mjs').then(async ({ openWorkspace }) => {
+      if (!active()) return;
+      const close = await openWorkspace(host, profile, profiles, navigate, active);
+      if (active()) closeLab = close;
+    }).catch(error => {
+      if (active()) {
+        host.textContent = 'Could not open this instrument. ';
+        const link = document.createElement('a');
+        link.href = caseURL(id); link.textContent = 'Return to the profile';
+        host.append(link);
+        console.error(error);
+      }
+    });
+    return;
+  }
+  if (labRoute !== null) {
+    labTicket++;
+    closeLab?.();
+    closeLab = null;
+    labRoute = null;
+    host.replaceChildren();
+  }
   const profile = currentProfile(), state = session(profile);
   document.title = profile.role + ' · Researcher profiles · Hypothesis Lab';
   for (const link of $('#profile-links').querySelectorAll('a')) {
@@ -142,6 +186,7 @@ function render(focusSelector) {
   $('#case-file').innerHTML = '<div class="dossier"><header><span class="eyebrow rust">' + esc(profile.role) +
     ' · ' + esc(profile.field) + '</span><h2>' + esc(profile.title) + '</h2><p class="context">' + esc(profile.context) +
     '</p><div class="case-meta"><span>Reference · ' + esc(profile.evidenceKind) + '</span>' +
+    '<a class="btn primary" data-open-lab href="' + caseURL(profile.id) + '&amp;view=lab">Open 3D lab ↗</a>' +
     (profile.id === 'experimental-physicist' ? '<a href="./">Open full pendulum workbench ↗</a>' : '') +
     '</div></header>' + researcher(profile, state) + tester(profile, state) +
     (state.error ? '<p role="alert" class="gallery-error">' + esc(state.error) + '</p>' : '') + '</div>';
@@ -150,10 +195,12 @@ function render(focusSelector) {
   if (target) target.focus({ preventScroll: true });
 }
 
-function navigate(id) {
-  if (currentProfile().id === id) return;
-  history.pushState(null, '', caseURL(id));
+let labTicket = 0;
+function navigate(id, lab = false) {
+  if (currentProfile().id === id && inLab() === lab) return;
+  history.pushState(null, '', caseURL(id) + (lab ? '&view=lab' : ''));
   render();
+  (lab ? $('#lab-workspace') : $('#case-file')).focus({ preventScroll: true });
   alertStatus(currentProfile().role + ' selected.');
 }
 
@@ -171,6 +218,11 @@ window.addEventListener('popstate', () => render());
 matchMedia('(max-width: 580px)').addEventListener('change', () => render());
 
 $('#case-file').addEventListener('click', async event => {
+  if (event.target.closest('[data-open-lab]') && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    navigate(currentProfile().id, true);
+    return;
+  }
   const button = event.target.closest('button');
   if (!button) return;
   const profile = currentProfile(), state = session(profile);
@@ -188,7 +240,7 @@ $('#case-file').addEventListener('click', async event => {
       const detail = error.message || 'Crossref could not complete this search.';
       state.literature = { status: 'error', papers: [], message: detail + ' The cited sources and experiment are available.' };
     }
-    if (currentProfile().id === profile.id) {
+    if (!inLab() && currentProfile().id === profile.id) {
       const refocus = document.activeElement === button;
       $('#literature').innerHTML = literaturePanel(state);
       if (refocus) $('#literature').querySelector('#literature-results,button')?.focus({ preventScroll: true });
@@ -232,7 +284,7 @@ $('#case-file').addEventListener('click', async event => {
     focus = '[role="alert"]'; announcement = state.error;
   } finally {
     state.busy = false;
-    if (currentProfile().id === profile.id) {
+    if (!inLab() && currentProfile().id === profile.id) {
       render(focus);
       if (announcement) alertStatus(announcement);
     }

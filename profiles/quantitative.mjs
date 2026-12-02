@@ -1,13 +1,14 @@
 const denominations = { base: [1, 5, 10], stress: [1, 3, 4] };
 
-function greedyCount(amount, coins) {
+export function largestFirstChange(amount, coins) {
   let remaining = amount;
-  let count = 0;
+  const change = [];
   for (let index = coins.length - 1; index >= 0; index--) {
-    count += Math.floor(remaining / coins[index]);
+    const count = Math.floor(remaining / coins[index]);
+    for (let issued = 0; issued < count; issued++) change.push(coins[index]);
     remaining %= coins[index];
   }
-  return count;
+  return change;
 }
 
 function minimumByRecurrence(amount, coins) {
@@ -21,16 +22,27 @@ function minimumByRecurrence(amount, coins) {
   return best[amount];
 }
 
-function enumerateCoinCounts(amount, [, middle, largest]) {
+export function enumerateMinimumChange(amount, [, middle, largest]) {
   let minimum = amount;
+  let bestBig = 0;
+  let bestMid = 0;
   for (let big = 0; big * largest <= amount; big++) {
     const remainder = amount - big * largest;
     for (let mid = 0; mid * middle <= remainder; mid++) {
       const ones = remainder - mid * middle;
-      minimum = Math.min(minimum, big + mid + ones);
+      const count = big + mid + ones;
+      if (count < minimum) {
+        minimum = count;
+        bestBig = big;
+        bestMid = mid;
+      }
     }
   }
-  return minimum;
+  return [
+    ...Array(bestBig).fill(largest),
+    ...Array(bestMid).fill(middle),
+    ...Array(minimum - bestBig - bestMid).fill(1),
+  ];
 }
 
 const mathematician = {
@@ -60,13 +72,17 @@ const mathematician = {
   points: () => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
   predict(amount, scenario) {
     const coins = denominations[scenario];
-    return [greedyCount(amount, coins), minimumByRecurrence(amount, coins)];
+    return [largestFirstChange(amount, coins).length, minimumByRecurrence(amount, coins)];
   },
-  reference: (amount, scenario) => enumerateCoinCounts(amount, denominations[scenario]),
+  reference: (amount, scenario) => enumerateMinimumChange(amount, denominations[scenario]).length,
   next: 'At the smallest miss, lay out the greedy coins beside the minimum combination. Use that amount as a regression case for the dispenser.',
 };
 
 const eventProbability = { base: 0.01, stress: 0.2 };
+
+export function zeroEventProbability(trials, probability) {
+  return (1 - probability) ** trials;
+}
 
 const statistician = {
   id: 'statistician',
@@ -96,25 +112,29 @@ const statistician = {
     const p = eventProbability[scenario];
     return [Math.exp(-trials * p), Math.exp(-trials * (p + p * p / 2))];
   },
-  reference: (trials, scenario) => (1 - eventProbability[scenario]) ** trials,
+  reference: (trials, scenario) => zeroEventProbability(trials, eventProbability[scenario]),
   next: 'Use the exact binomial probability to size the next survey batch. Check the independence assumption against how observations are collected.',
 };
 
-function worstSearchProbes(size) {
-  // A sorted array containing 0 through size - 1 has key == index.
+export function binarySearchTrace(size, target) {
+  // Each sorted key is its own index. Bounds are inclusive, as in the case.
+  const trace = [];
+  let low = 0;
+  let high = size - 1;
+  while (low <= high) {
+    const middle = low + Math.floor((high - low) / 2);
+    trace.push({ low, high, middle });
+    if (target === middle) break;
+    if (target < middle) high = middle - 1;
+    else low = middle + 1;
+  }
+  return trace;
+}
+
+export function worstSearchProbes(size) {
   let worst = 0;
   for (let target = 0; target < size; target++) {
-    let low = 0;
-    let high = size - 1;
-    let probes = 0;
-    while (low <= high) {
-      const middle = low + Math.floor((high - low) / 2);
-      probes++;
-      if (target === middle) break;
-      if (target < middle) high = middle - 1;
-      else low = middle + 1;
-    }
-    worst = Math.max(worst, probes);
+    worst = Math.max(worst, binarySearchTrace(size, target).length);
   }
   return worst;
 }

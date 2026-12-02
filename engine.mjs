@@ -46,6 +46,21 @@ const operations = {
   ideal: (base, theta) => base / arithmeticGeometricMean(1, Math.cos(theta / 2)),
 };
 
+function periodFromBase(model, angle, base) {
+  const period = operations[model](base, angle * Math.PI / 180);
+  requirePositive(period, 'calculable period in seconds');
+  return period;
+}
+
+export function periodAtAngle(model, angle, length, gravity) {
+  requirePositive(length, 'effective length in metres');
+  requirePositive(gravity, 'gravitational acceleration in m/s²');
+  if (!Object.hasOwn(operations, model) || !Number.isFinite(angle) || angle < 0 || angle > 90) {
+    throw new RangeError('Select a supported period model and a release angle from 0° to 90°.');
+  }
+  return periodFromBase(model, angle, 2 * Math.PI * Math.sqrt(length / gravity));
+}
+
 export function lockRun({
   length, gravity, modelIds = MODELS.map(model => model.id),
   angles = ANGLES, parentId = null, tolerance = 2,
@@ -62,14 +77,10 @@ export function lockRun({
       !SCORED_ANGLES.every(angle => angles.includes(angle))) {
     throw new Error('Use sorted, unique release angles in degrees (0–90°), including 60°, 65°, 70°, 75°, 80°, 85° and 90°.');
   }
-  const base = 2 * Math.PI * Math.sqrt(length / gravity);
   const predictions = {};
+  const base = 2 * Math.PI * Math.sqrt(length / gravity);
   for (const id of modelIds) {
-    predictions[id] = Object.freeze(angles.map(angle => {
-      const period = operations[id](base, angle * Math.PI / 180);
-      requirePositive(period, 'calculable period in seconds');
-      return period;
-    }));
+    predictions[id] = Object.freeze(angles.map(angle => periodFromBase(id, angle, base)));
   }
   // A new ID identifies the lock event. It never participates in a numerical decision.
   const id = Array.from(crypto.getRandomValues(new Uint8Array(12)),
