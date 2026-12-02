@@ -1,0 +1,32 @@
+[hidden] { display: none !important; }
+#steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#workbench .profile-picker { margin: 14px 0 18px; }
+#workbench .profile-picker select { display: block; width: 100%; min-height: 43px; background-color: #f6f8f0; border-color: #95aa92; font-weight: 600; }
+.instrument-link { text-decoration: underline; text-underline-offset: .2em; }
+.mobile-apparatus { display: none; }
+.case-apparatus { padding: clamp(16px, 2.4vw, 30px); justify-content: center; gap: 14px; }
+.case-apparatus dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.case-apparatus dt { color: var(--muted); font: 11px var(--mono); }
+.case-apparatus dd { margin: 3px 0 0; font: 400 clamp(23px, 2.1vw, 32px)/1.08 var(--serif); }
+.case-apparatus p { color: var(--muted); font-size: 12px; }
+body:not([data-profile="experimental-physicist"]) .hero h1 { font-size: clamp(39px, 4.4vw, 65px); line-height: 1.02; }
+body.in-run .hero h1 { font-size: clamp(30px, 3vw, 40px); }
+#stage .scores { margin: 14px 0; }
+#stage .table-scroll { max-width: 100%; overflow-x: auto; }
+#stage table { font-variant-numeric: tabular-nums; }
+#stage table caption { text-align: left; font-size: 12px; font-weight: 600; padding: 8px; }
+#stage .panel, #stage .wide-card { min-width: 0; }
+#stage .hypotheses li, #stage .literature { overflow-wrap: anywhere; }
+@media (max-width: 670px) {
+  .topbar .top-inner { flex-wrap: nowrap; min-height: 54px; padding-top: 0; gap: 8px; }
+  .global-nav { flex-basis: auto; margin-left: auto; gap: 13px; }
+  .hero .apparatus-panel { display: none; }
+  body[data-profile="experimental-physicist"]:not(.in-run) .mobile-apparatus { display: inline-flex; min-height: 34px; }
+  body.show-apparatus:not(.in-run) #pendulum-hero:not([hidden]) { display: flex; }
+  .hero, body.in-run .hero { grid-template-columns: 1fr; padding: 20px 0; }
+  .hero h1, body:not([data-profile="experimental-physicist"]) .hero h1 { font-size: clamp(30px, 8vw, 45px); }
+  .stepbar .step { flex-direction: column; justify-content: center; text-align: center; gap: 4px; padding: 7px 1px; min-width: 0; }
+  .stepbar .step b { font-size: clamp(10px, 2.7vw, 12px); line-height: 1.3; }
+  .stepbar .step .disc { width: 20px; height: 20px; font-size: 10px; }
+  #stage { padding-top: 17px; }
+}

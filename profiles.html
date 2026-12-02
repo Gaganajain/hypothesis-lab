@@ -2,6 +2,31 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>
+    // Keep the dedicated instrument URL. Earlier case bookmarks open the research note.
+    function noteURL(address) {
+      const url = new URL(address, location.href);
+      if (url.origin !== location.origin || !url.pathname.endsWith('/profiles.html') || url.searchParams.get('view') === 'lab') return null;
+      url.pathname = url.pathname.slice(0, -'profiles.html'.length);
+      if (!url.searchParams.get('profile')) url.searchParams.set('profile', 'mathematician');
+      if (url.hash === '#case-file') url.hash = '#workbench';
+      return url.href;
+    }
+    function restoreNote() {
+      const note = noteURL(location.href);
+      if (note) location.replace(note);
+    }
+    restoreNote();
+    addEventListener('popstate', restoreNote);
+    document.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href]');
+      const note = link?.hasAttribute('data-workbench-note')
+        ? noteURL('./profiles.html?profile=' + encodeURIComponent(new URL(location.href).searchParams.get('profile') || 'experimental-physicist') + '#workbench')
+        : link && !link.target && noteURL(link.href);
+      if (note) { event.preventDefault(); event.stopImmediatePropagation(); location.assign(note); }
+    }, true);
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#183b2f">
   <meta name="description" content="Explore ten research profiles. Prepare hypotheses, lock predictions and run a pressure test in your browser.">
@@ -16,7 +41,7 @@
     <div class="top-inner">
       <a class="brand" href="./"><img src="./assets/mark.svg" alt="" width="36" height="36"><span>Hypothesis Lab</span></a>
       <nav class="global-nav gallery-nav" aria-label="Workspace">
-        <a href="./">Workbench</a><a class="nav-current" aria-current="page" href="./profiles.html">Profiles</a>
+        <a href="./#workbench" data-workbench-note>Research note</a>
       </nav>
     </div>
   </header>
@@ -35,7 +60,7 @@
       <article id="case-file" tabindex="-1" aria-label="Selected experiment"></article>
     </div>
     <div id="gallery-status" class="sr-gallery" role="status" aria-live="polite"></div>
-    <footer><span>Hypothesis Lab <b> / </b> Researcher profiles</span><a href="https://github.com/Gaganajain/hypothesis-lab">Source code ↗</a></footer>
+    <footer><span>Hypothesis Lab <b> / </b> Research workbench</span><a href="https://github.com/Gaganajain/hypothesis-lab">Source code ↗</a></footer>
   </main>
   <noscript>Enable JavaScript to choose a profile and run its experiment.</noscript>
   <script type="module" src="./profiles/gallery.mjs"></script>

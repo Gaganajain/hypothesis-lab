@@ -1,6 +1,6 @@
 # Hypothesis Lab
 
-**[Open the pendulum workbench](https://gaganajain.github.io/hypothesis-lab/)** · **[Explore 10 researcher profiles](https://gaganajain.github.io/hypothesis-lab/profiles.html)** · **[Watch the 90-second demo](https://gaganajain.github.io/hypothesis-lab/media/hypothesis-lab-demo.mp4)**
+**[Open the research workbench](https://gaganajain.github.io/hypothesis-lab/)** · **[Watch the 90-second pendulum demo](https://gaganajain.github.io/hypothesis-lab/media/hypothesis-lab-demo.mp4)**
 
 Hypothesis Lab turns a research question into competing predictions. Researchers can inspect the sources, lock the predictions and see which model survives a pressure test.
 
@@ -8,16 +8,16 @@ Hypothesis Lab turns a research question into competing predictions. Researchers
 
 **Team** · Gagana Jain, Sudarshan JR, Nipun Agarwal
 
-## Try a researcher profile
+## Choose a research problem
 
-Start with the [mathematician](https://gaganajain.github.io/hypothesis-lab/profiles.html?profile=mathematician) or the [experimental physicist](https://gaganajain.github.io/hypothesis-lab/profiles.html?profile=experimental-physicist).
+On **Research note**, use **Researcher profile** to choose one of ten disciplines. The note, problem and evidence shelf load together. Start with the [mathematician](https://gaganajain.github.io/hypothesis-lab/?profile=mathematician#workbench) or the [experimental physicist](https://gaganajain.github.io/hypothesis-lab/?profile=experimental-physicist#workbench).
 
 - **Researcher** uses the case note and linked sources to frame a bounded set of hypotheses. The demo replays a recorded Llama choice of source, hypothesis and test question. **Find related papers** runs a live Crossref search for the profile’s topic.
 - **Tester** locks numerical predictions before revealing the reference, plots the errors and identifies where each hypothesis meets its criterion. The pendulum uses published physical measurements. Other profiles identify their comparison as an exact calculation, an analytical or tabulated reference, or synthetic data.
 
-For the shortest demo, open the mathematician, prepare hypotheses, select **Pressure test · 1, 3 and 4**, lock predictions and reveal the reference. At a target of six, largest-first predicts three coins. Two threes make the same amount with two.
+For the shortest demo, choose the mathematician and prepare hypotheses. In **Protocol**, choose **Pressure test · 1, 3 and 4**, lock predictions and reveal the reference. **Comparison** flags the first miss at six. Largest-first predicts three coins, while two threes make the same amount with two. Open **Simulation** to change the input and compare two pinned trials.
 
-The gallery opens profiles with `profiles.html?profile=<id>`. The ten cases are registered in [the catalog](profiles/catalog.mjs). Each defines a `base` and `stress` condition with the same acceptance rule. The [tester](profiles/runner.mjs) exposes `lockProfile(profile, scenario)` for frozen predictions and `revealProfile(profile, lock)` for the reference, row errors and verdicts.
+The workbench opens a research note at `./?profile=<id>`. The public instrument route is `./profiles.html?profile=<id>&view=lab`. The ten cases are registered in [the catalog](profiles/catalog.mjs). Each defines a `base` and `stress` condition with the same acceptance rule. The [tester](profiles/runner.mjs) freezes predictions before opening the reference and calculating errors.
 
 ## Try the published experiment
 

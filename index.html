@@ -4,11 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18382e">
-  <meta name="description" content="Lock three pendulum predictions and compare them with published measurements in a local research workbench.">
-  <title>Large-angle pendulum · Hypothesis Lab</title>
+  <meta name="description" content="Choose a research problem, prepare and lock a protocol, compare the results, then run your own simulation.">
+  <title>Research workbench · Hypothesis Lab</title>
   <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./figures.css">
+  <link rel="stylesheet" href="./profiles/gallery.css">
+  <link rel="stylesheet" href="./workbench.css">
 </head>
 <body>
   <a class="skip" href="#workbench">Skip to experiment</a>
@@ -17,7 +19,6 @@
       <a class="brand" href="./"><img src="./assets/mark.svg" alt="" width="36" height="36"><span>Hypothesis Lab</span></a>
       <nav class="global-nav" aria-label="Workspace">
         <a href="#workbench" class="nav-current">Workbench</a>
-        <a href="./profiles.html">Researcher profiles</a>
         <button type="button" id="nav-evidence">Sources</button>
         <button type="button" id="nav-history">Run history</button>
       </nav>
@@ -27,14 +28,20 @@
   <main class="shell">
     <section class="hero" aria-labelledby="experiment-title">
       <div class="hero-copy">
-        <div class="eyebrow rust"><span class="rule"></span> Classical mechanics</div>
+        <div class="eyebrow rust"><span class="rule"></span> <span id="hero-field">Classical mechanics</span></div>
         <h1 id="experiment-title">The large-angle<br> pendulum<span class="accent">.</span></h1>
-        <p class="lead">How far can a small-angle approximation go? Freeze a set of predictions, then test them against a published pendulum experiment.</p>
-        <div class="meta-line"><span class="meta-icon" aria-hidden="true">◷</span> Retrospective study <b>·</b> 19 release angles</div>
+        <p class="lead" id="hero-description">How far can a small-angle approximation go? Freeze a set of predictions, then test them against a published pendulum experiment.</p>
+        <div class="meta-line"><span class="meta-icon" aria-hidden="true">◷</span><span id="hero-evidence">Retrospective study · 19 release angles</span></div>
+        <button class="text-btn mobile-apparatus" type="button" id="toggle-apparatus" aria-expanded="false" aria-controls="pendulum-hero">Show pendulum diagram</button>
       </div>
-      <section class="apparatus-panel" aria-label="Pendulum apparatus illustration">
+      <section class="apparatus-panel" id="pendulum-hero" aria-label="Pendulum apparatus illustration">
         <div class="apparatus-head"><span class="eyebrow">Apparatus</span><span class="mono" id="apparatus-state">Reference setup</span></div>
         <div id="apparatus"></div>
+      </section>
+      <section class="apparatus-panel case-apparatus" id="case-hero" aria-label="Experimental setup" hidden>
+        <span class="eyebrow">Experimental setup</span>
+        <dl><div><dt>Baseline</dt><dd id="hero-base"></dd></div><div><dt>Pressure test</dt><dd id="hero-stress"></dd></div></dl>
+        <p id="hero-response"></p>
       </section>
     </section>
     <section id="workbench" aria-label="Experiment workbench">
@@ -46,6 +53,6 @@
   </main>
   <dialog id="drawer"><div class="dialog-top"><h2 id="dialog-title"></h2><button aria-label="Close dialog" id="close-dialog" class="icon-btn">×</button></div><div id="dialog-body"></div></dialog>
   <noscript>This workbench calculates predictions in your browser. Enable JavaScript to run the experiment.</noscript>
-  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./workbench.mjs"></script>
 </body>
 </html>
