@@ -8,8 +8,8 @@
   {
     "at": 10,
     "label": "Evidence",
-    "caption": "Inspect the recorded model calls and the two sources behind them.",
-    "narration": "For this public replay, a local language model selected the sources and three candidates. They are a constant period, a quadratic correction, and the full ideal model. Its calls are inspectable."
+    "caption": "Crossref verifies the paper. A live local model selects three candidates.",
+    "narration": "Crossref verifies the citation. On this computer, a live Llama model selects the evidence and three testable period laws. We can inspect both of its calls."
   },
   {
     "at": 24,
@@ -19,9 +19,9 @@
   },
   {
     "at": 39,
-    "label": "Observations",
+    "label": "Public results",
     "caption": "Only the quadratic correction meets the 2% limit at every angle.",
-    "narration": "The points are stopwatch measurements. The curves are predictions. Only the quadratic correction stays inside two percent at every angle. The full ideal model misses at ninety degrees."
+    "narration": "Here the public workbench runs the same experiment in the browser. The points are stopwatch measurements. Only the quadratic correction stays within two percent at every angle."
   },
   {
     "at": 55,

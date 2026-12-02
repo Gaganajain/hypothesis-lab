@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import time
+from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -18,7 +19,7 @@ NOTE = (
 )
 
 
-def walk(page, recording, started):
+def walk(page, recording, started, live_local):
     def at(second):
         if recording:
             time.sleep(max(0, started + second - time.monotonic()))
@@ -41,19 +42,24 @@ def walk(page, recording, started):
         {"name": "pendulum-lab-note.txt", "mimeType": "text/plain", "buffer": NOTE.encode()}
     )
     expect(page.locator("#note")).to_have_value(NOTE)
-    at(10)
+    at(8)
+    if live_local:
+        page.locator("#mode").select_option("ollama")
+    at(9)
     page.locator("#nav-evidence").click()
     expect(page.get_by_role("dialog")).to_contain_text("Table 2")
     action("verify-citation").click()
     citation = page.locator("#citation-status")
     expect(citation).to_contain_text(re.compile("Verified live|dated source snapshot"), timeout=11000)
     print("Citation check:", citation.inner_text().encode("ascii", "replace").decode())
-    at(15)
+    at(13)
     page.locator("#close-dialog").click()
     action("prepare").click()
-    expect(action("lock")).to_be_visible(timeout=35000)
+    expect(action("lock")).to_be_visible(timeout=70000)
     expect(page.locator("input[name=candidate]:checked")).to_have_count(3)
-    at(18)
+    if live_local:
+        expect(page.locator(".step-heading")).to_contain_text("Live local Ollama")
+    at(20)
     page.get_by_text("Proposal evidence & tool trace", exact=True).click()
     trace = action("model-record")
     if trace.count():
@@ -61,7 +67,7 @@ def walk(page, recording, started):
         page.get_by_role("dialog").get_by_text("Candidate selection", exact=True).click()
         show(page.get_by_role("dialog").locator(".record-text").last)
         expect(page.get_by_role("dialog")).to_contain_text("modelIds")
-    at(23)
+    at(25)
     if page.get_by_role("dialog").is_visible():
         page.locator("#close-dialog").click()
     show(page.locator(".step-heading"), "start")
@@ -122,7 +128,10 @@ def main():
     parser.add_argument("--url", default=SITE)
     parser.add_argument("--channel", default="chrome", help="Installed Chromium channel")
     parser.add_argument("--rehearse", action="store_true", help="Verify the flow without recording or pauses")
+    parser.add_argument("--live-local", action="store_true", help="Run the real localhost Ollama discovery and save its take")
     args = parser.parse_args()
+    if args.live_local and urlsplit(args.url).hostname not in {"localhost", "127.0.0.1", "::1"}:
+        parser.error("--live-local requires the loopback URL of the same build.")
     out = ROOT / "out"
     out.mkdir(exist_ok=True)
     recording = not args.rehearse
@@ -136,6 +145,11 @@ def main():
         page = context.new_page()
         page.set_default_timeout(7000)
         errors = []
+        model_requests = []
+        def remember_model_call(request):
+            if request.method == "POST" and request.url.endswith("/api/chat"):
+                model_requests.append(request.url)
+        page.on("request", remember_model_call)
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(args.url, wait_until="domcontentloaded")
         page.locator("#note").wait_for()
@@ -143,7 +157,9 @@ def main():
         start = time.monotonic()
         video = page.video
         try:
-            walk(page, recording, start)
+            walk(page, recording, start, args.live_local)
+            if args.live_local and len(model_requests) < 2:
+                raise RuntimeError("Expected separate live source and hypothesis calls to local Ollama.")
             if errors:
                 raise RuntimeError("Workbench error during the walkthrough: " + "; ".join(errors))
         finally:
@@ -153,14 +169,16 @@ def main():
     if recording:
         public = ROOT / "public"
         public.mkdir(exist_ok=True)
-        draft = out / "walkthrough-take.mp4"
+        name = "live-model" if args.live_local else "walkthrough"
+        draft = out / (name + "-take.mp4")
         subprocess.run([
             "ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", str(start - created),
-            "-i", str(captured_path), "-t", "90", "-vf", "fps=24", "-an", "-c:v", "libx264",
+            "-i", str(captured_path), "-t", "90", "-vf", "fps=24,tpad=stop_mode=clone:stop_duration=2",
+            "-an", "-c:v", "libx264",
             "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
             str(draft),
         ], check=True)
-        os.replace(draft, public / "walkthrough.mp4")
+        os.replace(draft, public / (name + ".mp4"))
     print("Passed: 2% baseline, 1% rescore, 0.495 m branch, original run and next measurement.")
 
 
