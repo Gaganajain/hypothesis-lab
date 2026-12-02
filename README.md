@@ -1,6 +1,6 @@
 # Hypothesis Lab
 
-**[Open the pendulum workbench](https://gaganajain.github.io/hypothesis-lab/)**
+**[Open the pendulum workbench](https://gaganajain.github.io/hypothesis-lab/)** · **[Watch the 90-second demo](https://gaganajain.github.io/hypothesis-lab/media/hypothesis-lab-demo.mp4)**
 
 Hypothesis Lab turns a researcher’s apparatus note into competing period predictions, locks them, and shows which next measurement could distinguish the models.
 
@@ -63,6 +63,8 @@ python -m http.server 8000 --bind 127.0.0.1
 Open [the local workbench](http://127.0.0.1:8000/). The static entry point is `index.html`. No build step, package install or environment variables are required. GitHub Pages can serve the repository root directly.
 
 The app uses native JavaScript ES modules, SVG and browser APIs. Fonts are bundled locally under the SIL Open Font License. The optional model integrations use the browser Prompt API and the local Ollama API.
+
+The demo shows live inference on the local machine, followed by the same experiment running on the public site. Playwright captures the workbench, Remotion composes the screen recordings and captions, and FFmpeg prepares the video for browser playback. [Demo sources and rendering instructions](demo/README.md)
 
 ## Verification and bias check
 
