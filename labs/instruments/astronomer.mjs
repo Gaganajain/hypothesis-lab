@@ -32,7 +32,7 @@ export default {
         { label: 'Simulation clock', value: elapsedYears, unit: 'yr', digits: 3 },
         { label: 'Completed laps', value: laps, digits: 0 },
         { label: 'Orbital longitude', value: phase * 180 / Math.PI, unit: '°', digits: 1 },
-        { label: 'Playback scale', value: orbit.yearsPerSecond, unit: 'yr/display s', digits: 4 },
+        { label: 'Scale at 1× playback', value: orbit.yearsPerSecond, unit: 'yr/display s', digits: 4 },
       ],
     };
   },

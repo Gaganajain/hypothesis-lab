@@ -42,14 +42,14 @@ function fluxMeters(stage) {
   panel.add(stage.box(1.32, 1.66, 0.17, paint.forest));
   panel.add(stage.box(1.22, 1.53, 0.03, paint.brass, 0, 0, 0.095));
   panel.add(stage.box(1.15, 1.46, 0.025, '#274440', 0, 0, 0.12));
-  panel.add(stage.label('GLOBAL MEAN', 0, 0.60, 0.155, { size: 0.138, color: paint.paper }));
-  panel.add(stage.label('W/m²', 0.04, -0.59, 0.155, { size: 0.116, color: paint.paper }));
+  panel.add(stage.label('GLOBAL MEAN', 0, 0.60, 0.28, { size: 0.138, color: paint.paper }));
+  panel.add(stage.label('W/m²', 0.04, -0.59, 0.24, { size: 0.116, color: paint.paper }));
   const y0 = -0.32, span = 0.79;
   const marks = [];
   for (let value = 0; value <= 400; value += 50) {
     const y = y0 + span * value / 450;
     marks.push([[-0.45, y, 0.162], [-0.34, y, 0.162]]);
-    if (value % 200 === 0) panel.add(stage.label(String(value), -0.445, y + 0.036, 0.175, { size: 0.072, color: paint.paper }));
+    if (value % 200 === 0) panel.add(stage.label(String(value), -0.445, y + 0.036, 0.22, { size: 0.084, color: paint.paper }));
   }
   segments(stage, panel, marks, paint.steel);
   const gauges = [];

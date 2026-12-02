@@ -85,7 +85,7 @@ export function faceDisk(stage, parent, radius, depth, color, x, y, z) {
 }
 
 // A vertical instrument dial. Both its tick marks and its picker use the same 270° sweep.
-export function calibratedDial(stage, { x, y, z, radius: r, key, min, max, step, title }) {
+export function calibratedDial(stage, { x, y, z, radius: r, key, min, max, step, title, labelHeight = r + 0.22 }) {
   const dial = group(stage, stage.root, x, y, z);
   faceDisk(stage, dial, r * 1.13, 0.13, paint.dark, 0, 0, -0.045);
   const face = faceDisk(stage, dial, r, 0.06, paint.ivory, 0, 0, 0.045);
@@ -104,7 +104,7 @@ export function calibratedDial(stage, { x, y, z, radius: r, key, min, max, step,
   const knob = faceDisk(stage, dial, r * 0.40, 0.10, paint.forest, 0, 0, 0.13);
   hoop(stage, dial, r * 0.34, 0.015, paint.brass, 0, 0, 0.184);
   const cap = faceDisk(stage, dial, r * 0.15, 0.018, paint.brass, 0, 0, 0.193);
-  dial.add(stage.label(title, 0, r + 0.22, 0.08, { size: 0.14, color: paint.ink }));
+  dial.add(stage.label(title, 0, labelHeight, 0.17, { size: 0.14, color: paint.ink }));
   function adjust(world, p, tapped) {
     const dx = world.x - x, dy = world.y - y;
     let angle = Math.atan2(dy, dx);

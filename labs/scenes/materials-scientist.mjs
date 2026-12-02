@@ -151,7 +151,6 @@ export function build(stage) {
   sourceNose.rotation.z = -Math.PI / 2;
   stage.rod([-1.55, cy, cz + 0.048], [cx, cy, cz + 0.048], 0.015, '#d99d4a');
   stage.box(0.29, 0.48, 0.29, paint.forest, -2.09, 0.50, cz);
-  stage.label('X-RAY SOURCE', -2.08, cy + 0.39, cz + 0.07, { size: 0.135, color: paint.ink });
   const incomingLower = stage.line([[0, 0, 0], [1, 0, 0]], '#dea54e');
   const outgoingLower = stage.line([[0, 0, 0], [1, 0, 0]], '#67aa85');
   cradle.add(incomingLower, outgoingLower);
@@ -164,9 +163,9 @@ export function build(stage) {
   }
 
   stage.box(0.84, 0.43, 0.44, paint.dark, -2.06, 0.45, 0.42);
-  const readWavelength = calibratedDial(stage, { x: -2.06, y: 0.48, z: 0.65, radius: 0.24, key: 'wavelength', min: 0.024, max: 0.32, step: 0.001, title: 'WAVELENGTH  /  nm' });
+  const readWavelength = calibratedDial(stage, { x: -2.06, y: 0.48, z: 0.65, radius: 0.24, key: 'wavelength', min: 0.024, max: 0.32, step: 0.001, title: 'X-RAY WAVELENGTH  /  nm', labelHeight: 0.97 });
   stage.box(1.38, 0.285, 0.22, paint.dark, 1.62, 0.385, 0.50);
-  const status = ['AT PEAK', 'OFF PEAK', 'NO REFLECTION'].map(text => stage.label(text, 1.64, 0.385, 0.635, { size: 0.133, color: paint.paper }));
+  const status = ['AT PEAK', 'OFF PEAK', 'NO REFLECTION'].map(text => stage.label(text, 1.64, 0.40, 0.78, { size: 0.133, color: paint.paper }));
   const indicator = stage.sphere(0.045, '#369366', 1.04, 0.39, 0.627);
   return (p, t, s) => {
     const theta = radians(p.angle), twoTheta = radians(s.detector), gap = p.spacing * gapScale;
