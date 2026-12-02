@@ -1,3 +1,6 @@
+import { roundedOutline, segments } from './geometry.mjs';
+export { segments };
+
 export const paint = {
   ivory: '#e8e5d4', paper: '#fff3cf', forest: '#28534b', dark: '#203e3a',
   ink: '#233d3a', brass: '#c69d60', bright: '#e8bc75', steel: '#8aa49c',
@@ -31,28 +34,9 @@ export function hoop(stage, parent, radius, tube, color, x, y, z, horizontal = f
   return mesh;
 }
 
-export function segments(stage, parent, pairs, color) {
-  const THREE = stage.THREE;
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pairs.flat(2), 3));
-  const lines = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color }));
-  parent.add(lines);
-  return lines;
-}
-
 function roundedPlate(stage, width, depth, height, color, bottom) {
   const THREE = stage.THREE;
-  const a = width / 2, b = depth / 2, r = 0.16;
-  const outline = new THREE.Shape();
-  outline.moveTo(-a + r, -b);
-  outline.lineTo(a - r, -b);
-  outline.quadraticCurveTo(a, -b, a, -b + r);
-  outline.lineTo(a, b - r);
-  outline.quadraticCurveTo(a, b, a - r, b);
-  outline.lineTo(-a + r, b);
-  outline.quadraticCurveTo(-a, b, -a, b - r);
-  outline.lineTo(-a, -b + r);
-  outline.quadraticCurveTo(-a, -b, -a + r, -b);
+  const outline = roundedOutline(THREE, width / 2, depth / 2, 0.16);
   const mesh = new THREE.Mesh(
     new THREE.ExtrudeGeometry(outline, { depth: height, bevelEnabled: true, bevelSize: 0.018, bevelThickness: 0.014, bevelSegments: 2, curveSegments: 5 }),
     new THREE.MeshStandardMaterial({ color, roughness: 0.66, metalness: 0.15 }),

@@ -1,3 +1,5 @@
+import { roundedOutline, segments as addSegments } from './geometry.mjs';
+
 export const paint = {
   base: '#264d40', dark: '#243931', deck: '#e9e7d5', paper: '#fff4d8',
   steel: '#9daea6', brass: '#be9457', copper: '#b77349', orange: '#cb663e',
@@ -30,17 +32,8 @@ function mesh(stage, geometry, color) {
 
 // Rounded enclosure stamped in the XY plane, with its front facing +Z.
 export function panel(stage, w, h, d, radius, color, x, y, z) {
-  const shape = new stage.THREE.Shape();
-  const a = w / 2, b = h / 2, r = Math.min(radius, a, b);
-  shape.moveTo(-a + r, -b);
-  shape.lineTo(a - r, -b);
-  shape.quadraticCurveTo(a, -b, a, -b + r);
-  shape.lineTo(a, b - r);
-  shape.quadraticCurveTo(a, b, a - r, b);
-  shape.lineTo(-a + r, b);
-  shape.quadraticCurveTo(-a, b, -a, b - r);
-  shape.lineTo(-a, -b + r);
-  shape.quadraticCurveTo(-a, -b, -a + r, -b);
+  const halfWidth = w / 2, halfHeight = h / 2;
+  const shape = roundedOutline(stage.THREE, halfWidth, halfHeight, Math.min(radius, halfWidth, halfHeight));
   const geometry = new stage.THREE.ExtrudeGeometry(shape, {
     depth: d, bevelEnabled: false, curveSegments: 5,
   });
@@ -86,11 +79,7 @@ export function enclosure(stage, x, y, z, w, h) {
 }
 
 export function segments(stage, pairs, color) {
-  const geometry = new stage.THREE.BufferGeometry();
-  geometry.setAttribute('position', new stage.THREE.Float32BufferAttribute(pairs.flat(2), 3));
-  const lines = new stage.THREE.LineSegments(geometry, new stage.THREE.LineBasicMaterial({ color }));
-  stage.root.add(lines);
-  return lines;
+  return addSegments(stage, stage.root, pairs, color);
 }
 
 export function grid(stage, left, right, bottom, top, z, columns, rows) {

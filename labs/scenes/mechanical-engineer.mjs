@@ -18,8 +18,8 @@ export function build(stage) {
   }
   grid(stage, left, right, positionY(-20), positionY(20), chartZ, 10, 4);
   stage.line([[left, zeroY, chartZ + 0.004], [right, zeroY, chartZ + 0.004]], '#688977');
-  label(stage, 'DISPLACEMENT  /  mm', -1.42, 2.58, chartZ, 0.146, paint.mint);
-  label(stage, '2 Hz NATURAL', 1.59, 2.58, chartZ, 0.14, paint.paper);
+  label(stage, 'DISPLACEMENT  /  mm', -1.42, 2.58, chartZ + 0.16, 0.146, paint.mint);
+  label(stage, '2 Hz NATURAL', 1.59, 2.58, chartZ + 0.12, 0.14, paint.paper);
   for (const mm of [-20, 0, 20]) label(stage, String(mm), left - 0.18, positionY(mm), chartZ, 0.12, paint.paper);
   for (let n = 0; n <= 5; n++) {
     label(stage, n === 5 ? '5 cycles' : String(n), left + (right - left) * n / 5, 1.40, chartZ, 0.13, paint.paper);

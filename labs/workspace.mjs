@@ -1,8 +1,10 @@
 import { loadInstrument, loadScene } from './registry.mjs';
 import { initialParams, updateParams, pinTrial, formatReading } from './trials.mjs';
 
+import { esc } from '../profiles/chart.mjs';
+
 const sessions = new Map();
-const text = value => String(value ?? '').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const text = value => esc(value ?? '');
 const valueLabel = (input,value) => input.choices?.find(c=>c.value===value)?.label ?? [value,input.unit].filter(Boolean).join(' ');
 function controls(lab,p) {
   return lab.inputs.map((i,index)=>{
@@ -53,7 +55,7 @@ export async function openWorkspace(host,profile,profiles,navigate,isCurrent) {
   }
   let prepared=lab.prepare?.(state.p);
   let duration=lab.duration(state.p,prepared);
-  let sample=lab.sample(state.p,state.t,prepared);
+  let sample;
   let viewport,paint,frame=0,dead=false,lastMetrics=0,zeroTime=0,startTime=0;
   const signal=new AbortController();
   const active=()=>!dead && isCurrent();

@@ -41,7 +41,7 @@ export function build(stage) {
   const meterX = 1.86, pivotY = 1.18, meterZ = -0.80, arcRadius = 0.54;
   panel(stage, 1.47, 1.18, 0.29, 0.10, paint.base, meterX, 1.53, -1.00);
   panel(stage, 1.36, 1.06, 0.045, 0.07, paint.deck, meterX, 1.54, -0.83);
-  label(stage, 'V   DC', meterX, 1.92, meterZ, 0.16);
+  label(stage, 'V   DC', meterX, 1.92, meterZ + 0.08, 0.16);
   const marks = [], arc = [];
   for (let i = 0; i <= 40; i++) {
     const a = (i / 40 - 0.5) * 2.04, sx = Math.sin(a), sy = Math.cos(a);
